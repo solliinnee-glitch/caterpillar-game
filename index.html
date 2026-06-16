@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>호랑나비 애벌레 육성 게임</title>
+    <style>
+        body { background-color: #f5f9f6; font-family: 'Malgun Gothic', sans-serif; max-width: 700px; margin: 0 auto; padding: 40px 20px; }
+        #container { width: 100%; height: 400px; background-color: #ffffff; border: 4px solid #a3cd99; border-radius: 15px; position: relative; overflow: hidden; }
+        #caterpillar { 
+            width: 120px; 
+            position: absolute; 
+            top: 50%; left: 50%; 
+            /* 머리가 진행 방향을 향하게 함 */
+            transition: transform 0.5s ease-out, left 2s linear, top 2s linear; 
+            z-index: 10;
+        }
+        .leaf { position: absolute; font-size: 30px; }
+    </style>
+</head>
+<body>
+    <h1>호랑나비 애벌레 육성 게임</h1>
+    <div class="game-controls">
+        <button onclick="startMoving()">🐛 돌아다니기</button>
+        <button onclick="stopMoving()">🛑 멈춤</button>
+        <button onclick="feedBug()">🍃 먹이 주기</button>
+    </div>
+
+    <div id="container">
+        <img src="caterpillar.png" id="caterpillar" alt="호랑나비 애벌레">
+    </div>
+
+    <script>
+        const box = document.getElementById('container');
+        const bug = document.getElementById('caterpillar');
+        let moveTimer = null;
+
+        function startMoving() {
+            if (moveTimer) return;
+            moveCaterpillar();
+            moveTimer = setInterval(moveCaterpillar, 3000);
+        }
+
+        function stopMoving() {
+            clearInterval(moveTimer);
+            moveTimer = null;
+        }
+
+        function performMovement(targetX, targetY) {
+            const currentX = bug.offsetLeft;
+            const currentY = bug.offsetTop;
+            const dx = targetX - currentX;
+            const dy = targetY - currentY;
+
+            // atan2로 각도를 구하고, 왼쪽을 보는 애벌레 기준(+180도)으로 보정
+            let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 180;
+            
+            // 머리가 뒤집히지 않게 하기 위한 반전 로직 (필요 시)
+            bug.style.transform = `rotate(${angle}deg)`;
+
+            // 회전 후 이동
+            setTimeout(() => {
+                bug.style.left = targetX + 'px';
+                bug.style.top = targetY + 'px';
+            }, 600);
+        }
+
+        function moveCaterpillar() {
+            const targetX = Math.floor(Math.random() * (box.clientWidth - bug.clientWidth));
+            const targetY = Math.floor(Math.random() * (box.clientHeight - bug.clientHeight));
+            performMovement(targetX, targetY);
+        }
+
+        function feedBug() {
+            stopMoving();
+            const leaf = document.createElement('div');
+            leaf.innerText = '🍃';
+            leaf.className = 'leaf';
+            const leafX = Math.floor(Math.random() * (box.clientWidth - 40));
+            const leafY = Math.floor(Math.random() * (box.clientHeight - 40));
+            leaf.style.left = leafX + 'px';
+            leaf.style.top = leafY + 'px';
+            box.appendChild(leaf);
+            
+            performMovement(leafX, leafY);
+            
+            setTimeout(() => leaf.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
